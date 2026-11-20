@@ -1154,6 +1154,7 @@ en:
     processing_message: |
       We will now put your ontology in the queue to be processed. Please keep in mind that it may take up to several
       hours before %{site} users will be able to explore and search your ontology.
+    add_new_project: "Add a project"
     projects_using_ontology: Projects using %{acronym}
     redirection_note: |-
       This redirection works only for uri with the form of: url/path/resource_id
@@ -1421,6 +1422,12 @@ en:
     error_unique_acronym: Project with acronym %{acronym} already exists.  Please enter a unique acronym.
     project_successfully_updated: Project successfully updated
     error_delete_project: 'Project delete failed: %{errors}'
+    error_update_project: 'Project update failed: %{message}'
+    no_dates: No dates
+    no_description: No description
+    no_details: No details
+    no_ontologies_associated: No ontologies associated with this project
+    no_people_organizations: No people or organizations
     project_successfully_deleted: Project successfully deleted
     contacts: Contacts
     create_new_project: Create new project
@@ -1483,6 +1490,7 @@ en:
       no_ontologies_associated: No ontologies are currently associated with this project
 
     form:
+      auto_filled: "Auto-filled"
       errors_on_form: Errors On Form
       name: 'Name: *'
       acronym: 'Acronym: *'
@@ -1525,10 +1533,9 @@ en:
         one: Found 1 project
         other: Found %{count} projects
       no_projects_found: No projects found
-      invalid_response_format: Invalid response format from API
       no_projects_found_criteria: No projects found matching search criteria
-      connection_failed: Connection to API failed
       error_occurred: An error occurred
+      invalid_request: "Invalid search: %{reason}"
 
     edit:
       title: Edit project %{name}
@@ -1556,6 +1563,9 @@ en:
       search_button: Search
 
     project_search:
+      invalid_id: "Please enter a valid project ID"
+      short_term: "Please enter a search term with at least 3 characters"
+      request_failed: "The search request failed"
       anr_title: ANR project Search
       cordis_title: CORDIS project Search
       search_by_id: Search by ID
