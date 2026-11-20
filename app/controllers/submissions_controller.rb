@@ -82,7 +82,7 @@ class SubmissionsController < ApplicationController
     category_attributes['general'] << %w[acronym name groups administeredBy sampleQueries]
     category_attributes['licensing'] << 'viewingRestriction'
     category_attributes['relations'] << 'viewOf'
-    category_attributes['community'] << 'projects'
+    category_attributes['community'] << 'projects' if helpers.projects_enabled?
     category_attributes["description"] << %w[hasDomain subjects]
     category_attributes["usage"].delete("hasDomain")
     @selected_attributes = Array(params[:properties])
