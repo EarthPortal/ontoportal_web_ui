@@ -1172,6 +1172,7 @@ fr:
     processing_message: |
       Nous allons maintenant mettre votre ontologie dans la file d'attente pour être traitée. Veuillez garder à l'esprit que cela peut prendre plusieurs
       heures avant que les utilisateurs de %{site} puissent explorer et rechercher votre ontologie.
+    add_new_project: "Ajouter un projet"
     projects_using_ontology: Projets utilisant %{acronym}
     redirection_note: 'Cette redirection fonctionne uniquement pour les uri sous la
       forme: url/path/resource_id. Cela ne fonctionnera pas pour les URIS sous la
@@ -1452,6 +1453,12 @@ fr:
     error_unique_acronym: Le projet avec l'acronyme %{acronym} existe déjà. Veuillez entrer un acronyme unique.
     project_successfully_updated: Projet mis à jour avec succès
     error_delete_project: 'Échec de la suppression du projet : %{errors}'
+    error_update_project: 'Échec de la mise à jour du projet : %{message}'
+    no_dates: Aucune date
+    no_description: Aucune description
+    no_details: Aucun détail
+    no_ontologies_associated: Aucune ontologie associée à ce projet
+    no_people_organizations: Aucune personne ni organisation
     project_successfully_deleted: Projet supprimé avec succès
     contacts: Contacts
     create_new_project: Créer un nouveau projet
@@ -1514,6 +1521,7 @@ fr:
       no_ontologies_associated: 'Aucune ontologie n''est actuellement associée à ce projet'
 
     form:
+      auto_filled: "Pré-rempli"
       errors_on_form: Erreurs sur le formulaire
       name: 'Nom : *'
       acronym: 'Acronyme : *'
@@ -1560,10 +1568,9 @@ fr:
         one: 1 projet trouvé
         other: '%{count} projets trouvés'
       no_projects_found: Aucun projet trouvé
-      invalid_response_format: Format de réponse invalide de l'API
       no_projects_found_criteria: Aucun projet trouvé correspondant aux critères de recherche
-      connection_failed: Échec de la connexion à l'API
       error_occurred: Une erreur s'est produite
+      invalid_request: "Recherche invalide : %{reason}"
 
     edit:
       title: Éditer le projet %{name}
@@ -1591,6 +1598,9 @@ fr:
       search_button: Rechercher
 
     project_search:
+      invalid_id: "Veuillez saisir un identifiant de projet valide"
+      short_term: "Veuillez saisir un terme de recherche d’au moins 3 caractères"
+      request_failed: "La recherche a échoué"
       anr_title: Recherche de projet ANR
       cordis_title: Recherche de projet CORDIS
       search_by_id: Rechercher par ID
