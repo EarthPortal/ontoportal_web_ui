@@ -1773,6 +1773,9 @@ en:
     id: ID
     modified: Modified
     no_submissions_for_ontology: 'No submissions for ontology: %{ontology}'
+    project_updates:
+      add_failed: 'The ontology could not be added to the project %{project}: %{reason}'
+      remove_failed: 'The ontology could not be removed from the project %{project}: %{reason}'
     save_button: Save
     submission: Submission
     submission_updated_successfully: Submission updated successfully
