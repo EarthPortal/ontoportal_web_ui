@@ -1406,6 +1406,7 @@ en:
     project_successfully_updated: Project successfully updated
     error_delete_project: 'Project delete failed: %{errors}'
     error_update_project: 'Project update failed: %{message}'
+    not_available: "Projects are not available on this portal"
     no_dates: No dates
     no_description: No description
     no_details: No details

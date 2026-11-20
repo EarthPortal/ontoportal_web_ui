@@ -1454,6 +1454,7 @@ fr:
     project_successfully_updated: Projet mis à jour avec succès
     error_delete_project: 'Échec de la suppression du projet : %{errors}'
     error_update_project: 'Échec de la mise à jour du projet : %{message}'
+    not_available: "Les projets ne sont pas disponibles sur ce portail"
     no_dates: Aucune date
     no_description: Aucune description
     no_details: Aucun détail
