@@ -1857,6 +1857,9 @@ fr:
       modificationDate: La date de modification est obligatoire
     modified: Modifié
     no_submissions_for_ontology: 'Aucune soumission pour l''ontologie : %{ontology}'
+    project_updates:
+      add_failed: "L'ontologie n'a pas pu être ajoutée au projet %{project} : %{reason}"
+      remove_failed: "L'ontologie n'a pas pu être retirée du projet %{project} : %{reason}"
     save_button: Sauvegarder
     submission: Soumission
     submission_updated_successfully: Soumission mise à jour
