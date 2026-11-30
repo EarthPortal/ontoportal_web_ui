@@ -1,7 +1,10 @@
 -# Completeness of the metadata in the Edit page: the percentage of the fields of the Edit tabs that are filled
--# (SubmissionInputsHelper#completeness_percent), with the progress bar of EarthPortal colored by level (edit-ontology.scss)
-- percent = completeness_percent(@recommended_values)
+-# (SubmissionInputsHelper#completeness_fields), with the progress bar of EarthPortal colored by level (edit-ontology.scss).
+-# Updated while the author fills or empties a field (completeness_bar_controller.js)
+- fields = completeness_fields(@recommended_values)
+- percent = completeness_percent(fields)
 - if percent
-  %div.completeness-bar.mb-3{class: "completeness-#{completeness_level(percent)}"}
+  %div.completeness-bar.mb-3{class: "completeness-#{completeness_level(percent)}",
+                             data: { controller: 'completeness-bar', 'completeness-bar-fields-value': fields.to_json }}
     %div.edit-ontology-desc.mb-1= t('submission_inputs.completeness')
     = render Display::ProgressBarComponent.new(progress: percent.to_s)

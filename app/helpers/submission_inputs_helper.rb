@@ -678,20 +678,27 @@ module SubmissionInputsHelper
     end
   end
 
-  # Percentage (0-100) of these fields that are filled in the submission; nil when its values could not be read
-  def completeness_percent(submission)
-    fields = completeness_metadata
-    return nil if submission.nil? || fields.empty?
+  # { attribute => { filled: true/false, agent: true/false } } for these fields, from the saved values of the submission;
+  # nil when its values could not be read. agent: filled only when an agent is chosen (completeness_bar_controller.js)
+  def completeness_fields(submission)
+    return nil if submission.nil?
 
-    filled = fields.count do |attr_metadata|
+    completeness_metadata.to_h do |attr_metadata|
+      attribute = attr_metadata['attribute'].to_s
       value = begin
-        submission.send(attr_metadata['attribute'].to_s)
+        submission.send(attribute)
       rescue StandardError
         nil
       end
-      !metadata_value_blank?(value)
+      [attribute, { filled: !metadata_value_blank?(value), agent: Array(attr_metadata['enforce']).include?('Agent') }]
     end
-    (filled * 100.0 / fields.size).round
+  end
+
+  # Percentage (0-100) of the filled fields (completeness_fields); nil when there is no field
+  def completeness_percent(fields)
+    return nil if fields.blank?
+
+    (fields.values.count { |field| field[:filled] } * 100.0 / fields.size).round
   end
 
   # Color of the completeness bar (edit-ontology.scss)
