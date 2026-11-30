@@ -73,7 +73,11 @@ class RecommenderController < ApplicationController
       @results.max_by { |element| element[:final_score] }[:highlighted] = true
     end
 
-    @results = merge_recommender_results(@results) unless params[:output_type].eql?('2')
+    if params[:output_type].eql?('2')
+      @results.sort_by! { |result| -result[:final_score].to_f }
+    else
+      @results = merge_recommender_results(@results)
+    end
   end
 
   def recommendation_ontologies(recommendation)
