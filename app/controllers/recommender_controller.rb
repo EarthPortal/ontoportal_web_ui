@@ -81,9 +81,13 @@ class RecommenderController < ApplicationController
     end
 
     @time = Time.current - start_time
-    @federation_counts = counts_ontology_ids_by_portal_name(
-      Array(@results).flat_map { |r| (Array(r[:ontologies]) + Array(r[:sources])).map { |o| o[:id] } }.compact
-    )
+    counted_ids =
+      if params[:output_type].eql?('2')
+        Array(@results).map { |r| Array(r[:ontologies]).first&.dig(:id) }
+      else
+        Array(@results).flat_map { |r| Array(r[:sources]).map { |o| o[:id] } }
+      end
+    @federation_counts = counts_ontology_ids_by_portal_name(counted_ids.compact)
   end
 
   def recommendation_ontologies(recommendation)
