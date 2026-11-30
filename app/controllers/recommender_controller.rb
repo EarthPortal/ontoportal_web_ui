@@ -29,6 +29,7 @@ class RecommenderController < ApplicationController
       ws: params[:ws]
     }
 
+    start_time = Time.current
     set_federated_portals
     @ontologies = LinkedData::Client::Models::Ontology.all({ include_views: true }).map { |o| [o.id.to_s, o] }.to_h
 
@@ -78,6 +79,11 @@ class RecommenderController < ApplicationController
     else
       @results = merge_recommender_results(@results)
     end
+
+    @time = Time.current - start_time
+    @federation_counts = counts_ontology_ids_by_portal_name(
+      Array(@results).flat_map { |r| (Array(r[:ontologies]) + Array(r[:sources])).map { |o| o[:id] } }.compact
+    )
   end
 
   def recommendation_ontologies(recommendation)

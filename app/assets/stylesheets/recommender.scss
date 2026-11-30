@@ -161,10 +161,18 @@
 .recommender-table-container{
     margin-top: 20px;
 }
-.recommender-page-results .title{
+.recommender-page-results .cont{
     margin-top: 63px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.recommender-page-results .title{
     font-size: 18px;
     font-weight: 600;
+}
+.recommender-page-results .details{
+    color: #888888;
 }
 .recommender-result-ontology{
     font-size: 16px;
