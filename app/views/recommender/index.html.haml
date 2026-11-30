@@ -99,7 +99,10 @@
             - @results.each do |result|
               - t.row do |r|
                 - r.td do
-                  = recommendation_ontology_link(result)
+                  - if params[:output_type].eql?('2')
+                    = recommendation_ontologies_set(result)
+                  - else
+                    = recommendation_ontology_link(result)
                 - r.td do
                   = render Display::ProgressBarComponent.new(progress: result[:final_score])
                 - r.td do

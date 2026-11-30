@@ -8,6 +8,16 @@ module RecommenderHelper
     end
   end
 
+  def recommendation_ontologies_set(recommendation)
+    content_tag :div, class: 'd-flex flex-column' do
+      Array(recommendation[:ontologies]).map do |ontology|
+        config = ontology_portal_config(ontology[:id])&.last || internal_portal_config(ontology[:id]) || {}
+        label = "#{ontology[:name]} (#{ontology[:acronym]})"
+        link_to federation_link(id: ontology[:id], title: label, color: config[:color], name: config[:name]), ontoportal_ui_link(ontology[:id])
+      end.join.html_safe
+    end
+  end
+
   def recommendation_ontology_link(recommendation)
     ontology = recommendation[:ontologies].first
     other_sources = Array(recommendation[:sources]).map { |s| s[:id] }
