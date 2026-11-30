@@ -9,12 +9,17 @@ module RecommenderHelper
   end
 
   def recommendation_ontologies_set(recommendation)
-    content_tag :div, class: 'd-flex flex-column' do
-      Array(recommendation[:ontologies]).map do |ontology|
-        config = ontology_portal_config(ontology[:id])&.last || internal_portal_config(ontology[:id]) || {}
-        label = "#{ontology[:name]} (#{ontology[:acronym]})"
-        link_to federation_link(id: ontology[:id], title: label, color: config[:color], name: config[:name]), ontoportal_ui_link(ontology[:id])
-      end.join.html_safe
+    ontologies = Array(recommendation[:ontologies])
+    portal_id = ontologies.first&.dig(:id)
+    content_tag :div, class: 'd-flex align-items-center justify-content-between' do
+      links = content_tag :div, class: 'd-flex flex-column' do
+        ontologies.map do |ontology|
+          config = ontology_portal_config(ontology[:id])&.last || internal_portal_config(ontology[:id]) || {}
+          label = "#{ontology[:name]} (#{ontology[:acronym]})"
+          link_to federation_link(id: ontology[:id], title: label, color: config[:color], name: config[:name]), ontoportal_ui_link(ontology[:id])
+        end.join.html_safe
+      end
+      links + federation_buttons([portal_id].compact)
     end
   end
 
