@@ -3,6 +3,7 @@ import { UseModal } from "../../../javascript/mixins/useModal"
 
 export default class extends Controller {
   static targets = ['pageItem', 'pageContent', 'backBtn', 'nextBtn', 'finishBtn']
+  static values = { confirmModal: String }
 
   connect() {
     this.pagesItems = this.pageItemTargets
@@ -78,9 +79,7 @@ export default class extends Controller {
 
   showModal(event) {
     event.preventDefault()
-    const modalElement = document.querySelector('#submissionModal')
-    if (modalElement) {
-      this.modal.showModal(modalElement)
-    }
+    const modalElement = this.confirmModalValue && document.querySelector(this.confirmModalValue)
+    if (modalElement) this.modal.showModal(modalElement)
   }
 }
