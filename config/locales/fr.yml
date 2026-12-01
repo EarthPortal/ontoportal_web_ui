@@ -1544,7 +1544,6 @@ fr:
       no_ontologies_associated: 'Aucune ontologie n''est actuellement associée à ce projet'
 
     form:
-      auto_filled: "Pré-rempli"
       errors_on_form: Erreurs sur le formulaire
       name: 'Nom : *'
       acronym: 'Acronyme : *'

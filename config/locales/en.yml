@@ -1491,7 +1491,6 @@ en:
       no_ontologies_associated: No ontologies are currently associated with this project
 
     form:
-      auto_filled: "Auto-filled"
       errors_on_form: Errors On Form
       name: 'Name: *'
       acronym: 'Acronym: *'
