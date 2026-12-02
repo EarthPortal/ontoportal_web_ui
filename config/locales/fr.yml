@@ -1578,6 +1578,16 @@ fr:
       selection_required: Au moins un %{field} doit être sélectionné
       date_range_error: La date de fin doit être postérieure à la date de début
 
+    api_errors:
+      existence: '%{field} est requis'
+      start_with_letter: L'acronyme doit commencer par une lettre
+      capital_letters: L'acronyme doit être entièrement en majuscules
+      special_characters: L'acronyme ne doit contenir que des lettres, des chiffres, des tirets et des tirets bas
+      length: L'acronyme ne doit pas dépasser seize caractères
+      http_url: '%{field} doit être une URL http ou https'
+      uri: '%{field} doit être une URL valide'
+      invalid_date_range: La date de fin doit être postérieure à la date de début
+
     search:
       missing_parameters: Paramètres requis manquants
       found_projects:
