@@ -1398,7 +1398,6 @@ en:
   projects:
     page_description: Browse, filter, and discover projects that use or contribute to ontologies in %{portal}.
     not_funded: Non funded
-    not_funded_tooltip: This project is not funded
     grant_id: Grant ID
     project_not_found: 'Project not found: %{id}'
     project_successfully_created: Project successfully created
