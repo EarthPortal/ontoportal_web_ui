@@ -136,7 +136,7 @@ en:
       curated_on: "Curated on %{date}"
       curated_by: "by %{names}"
       curate: Curate
-      kpi_entries: Entries
+      kpi_entries: Artefacts
       kpi_entries_help: ontologies, views and metadata-only entries
       kpi_empty: Empty fields
       kpi_empty_help: in the latest versions

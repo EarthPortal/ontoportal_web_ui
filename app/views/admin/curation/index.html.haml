@@ -2,12 +2,13 @@
   .d-flex.flex-column.py-4
     = render PageHeaderComponent.new(title: t('admin.curation.title'), description: t('admin.curation.description', total: @fields_total))
 
-    -# Same cards as the Analytics tab (their text style is defined under .analytics in admin.scss)
+    -# Same cards as the Analytics tab (their text style is defined under .analytics in admin.scss), with their content
+    -# from the top (not centered): the titles and the numbers stay on the same line when a help text takes 2 lines
     %div.analytics.mb-4
       %div.d-flex
         - kpis = [[:entries, 'mr-2'], [:empty, 'mr-2'], [:curated, '']]
         - kpis.each do |key, margin|
-          %div.col.card.d-flex.justify-content-center.p-2.text-center.container-gradient{class: margin}
+          %div.col.card.d-flex.p-2.text-center.container-gradient{class: margin}
             %div.card-header-2= t("admin.curation.kpi_#{key}")
             %div.card-header-1= @kpis[key]
             %div.card-header-3.py-2.mt-1= t("admin.curation.kpi_#{key}_help")

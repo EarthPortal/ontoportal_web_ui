@@ -143,7 +143,7 @@ fr:
       curated_on: "Curée le %{date}"
       curated_by: "par %{names}"
       curate: Curer
-      kpi_entries: Entrées
+      kpi_entries: Artefacts
       kpi_entries_help: ontologies, vues et entrées « métadonnées seulement »
       kpi_empty: Champs vides
       kpi_empty_help: dans les dernières versions
