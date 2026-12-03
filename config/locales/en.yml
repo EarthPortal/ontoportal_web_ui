@@ -1549,7 +1549,6 @@ en:
     new:
       title: Add your project
       new_project: New project
-      create_project: Create troject
 
     project_type_selection:
       title: Project type
