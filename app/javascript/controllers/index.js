@@ -132,3 +132,9 @@ application.register("ror-search", RorSearchController)
 
 import RecommendedBadgesController from "./recommended_badges_controller.js"
 application.register("recommended-badges", RecommendedBadgesController)
+
+import CurationAskController from "./curation_ask_controller.js"
+application.register("curation-ask", CurationAskController)
+
+import CompletenessBarController from "./completeness_bar_controller.js"
+application.register("completeness-bar", CompletenessBarController)

@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
+import { metadataFieldFilled } from '../mixins/metadataFieldFilled'
 
 // Connects to data-controller="recommended-badges" (the Edit form of a submission, submissions/edit.html.haml)
 //
@@ -70,28 +71,12 @@ export default class extends Controller {
 
   #refresh (field) {
     const badge = this.#badge(field)
-    const empty = !this.#filled(field, badge.dataset.recommendedBadge, badge.dataset.recommendedAgent === 'true')
+    const empty = !metadataFieldFilled(field, badge.dataset.recommendedBadge, badge.dataset.recommendedAgent === 'true')
     const shown = !badge.classList.contains('d-none')
     if (empty === shown) return
 
     badge.classList.toggle('d-none', !empty)
     this.#changeTabCount(badge, empty ? 1 : -1)
-  }
-
-  // Same idea as SubmissionInputsHelper#metadata_value_blank?, read from the inputs sent with the form
-  // (name submission[attribute]...): a text, a chosen option, a list row not empty.
-  // An agent field is filled only when an agent is chosen (hidden input submission[attribute][row][id]),
-  // not while a name is searched or a new agent is being created.
-  #filled (field, attribute, agent) {
-    const prefix = `submission[${attribute}]`
-    return Array.from(field.querySelectorAll('input, select, textarea')).some((input) => {
-      const name = input.name || ''
-      if (!name.startsWith(prefix) || input.disabled) return false
-      if (agent) return /^\[[^\]]*\]\[id\]$/.test(name.slice(prefix.length)) && input.value.trim() !== ''
-      if (input.type === 'checkbox' || input.type === 'radio') return input.checked
-      if (input instanceof HTMLSelectElement) return Array.from(input.selectedOptions).some((option) => option.value.trim() !== '')
-      return input.value.trim() !== ''
-    })
   }
 
   // The count of the tab where the badge is (left column of the Edit page); hidden at 0.
