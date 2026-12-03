@@ -16,8 +16,7 @@ module RecommenderHelper
         ontologies.map do |ontology|
           config = ontology_portal_config(ontology[:id])&.last || internal_portal_config(ontology[:id]) || {}
           label = ontology[:acronym]
-          tooltip = federated_from_tooltip([ontology[:id]])
-          link_to federation_link(id: ontology[:id], title: label, color: config[:color], name: config[:name], tooltip: tooltip), ontoportal_ui_link(ontology[:id])
+          link_to federation_link(id: ontology[:id], title: label, color: config[:color], name: config[:name]), ontoportal_ui_link(ontology[:id])
         end.join.html_safe
       end
       links + federation_buttons([portal_id].compact)

@@ -142,7 +142,7 @@ module AnnotatorHelper
 
     link_to cls[:link] do
       content_tag(:div, class: "class federated-icon-#{config[:name]&.downcase}") do
-        federation_link(id: cls[:id], title: cls[:text], color: config[:color], name: config[:name])
+        federation_link(id: cls[:id], title: cls[:text], color: config[:color], name: config[:name], icon: false)
       end
     end
   end

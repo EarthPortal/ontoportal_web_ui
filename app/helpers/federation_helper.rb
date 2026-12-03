@@ -276,20 +276,21 @@ module FederationHelper
     end
   end
 
-  def federation_link(title:, name: nil, color: nil, id: nil, tooltip: nil)
+  def federation_link(title:, name: nil, color: nil, id: nil, tooltip: nil, icon: true)
     content_tag(:span, class: '', style: color ? "color: #{color} !important" : '',
                 'data-controller': 'federation-portals-colors',
                 'data-federation-portals-colors-color-value': color,
                 'data-federation-portals-colors-portal-name-value': name.to_s.downcase) do
       content_tag(:div, class: '') do
         out = title.to_s
-        unless id && internal_ontology?(id)
-          out += if tooltip
+        unless !icon || (id && internal_ontology?(id))
+          out += if tooltip == false
+            inline_svg_tag 'icons/external-link.svg', class: "ml-1 federated-icon-#{name.to_s.downcase} #{color ? '' : 'd-none'}"
+          else
+            tooltip ||= federated_from_tooltip([id])
             content_tag(:span, class: "ml-1 federated-icon-#{name.to_s.downcase} d-inline-flex align-items-center") do
               render(Display::InfoTooltipComponent.new(text: tooltip, icon: 'external-link.svg'))
             end
-          else
-            inline_svg_tag 'icons/external-link.svg', class: "ml-1 federated-icon-#{name.to_s.downcase} #{color ? '' : 'd-none'}"
           end
         end
         out.html_safe
@@ -300,7 +301,8 @@ module FederationHelper
   def federated_from_tooltip(source_ids)
     links = Array(source_ids).compact.uniq.map do |sid|
       config = ontology_portal_config(sid)&.last || internal_portal_config(sid) || {}
-      link_to(ontoportal_ui_link(sid), ontoportal_ui_link(sid),
+      ui = ontoportal_ui_link(sid) || sid
+      link_to(ui, ui,
               style: "font-weight: 600;#{" color: #{config[:color]} !important" if config[:color]}",
               target: '_blank')
     end.join(', ')
