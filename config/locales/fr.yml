@@ -1584,7 +1584,6 @@ fr:
     new:
       title: Ajoutez votre projet
       new_project: Nouveau projet
-      create_project: Créer le projet
 
     project_type_selection:
       title: Type de projet
