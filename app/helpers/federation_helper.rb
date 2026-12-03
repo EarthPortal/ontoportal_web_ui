@@ -276,7 +276,7 @@ module FederationHelper
     end
   end
 
-  def federation_link(title:, name: nil, color: nil, id: nil)
+  def federation_link(title:, name: nil, color: nil, id: nil, tooltip: nil)
     content_tag(:span, class: '', style: color ? "color: #{color} !important" : '',
                 'data-controller': 'federation-portals-colors',
                 'data-federation-portals-colors-color-value': color,
@@ -284,11 +284,27 @@ module FederationHelper
       content_tag(:div, class: '') do
         out = title.to_s
         unless id && internal_ontology?(id)
-          out += inline_svg_tag 'icons/external-link.svg', class: "ml-1 federated-icon-#{name.to_s.downcase} #{color ? '' : 'd-none'}"
+          out += if tooltip
+            content_tag(:span, class: "ml-1 federated-icon-#{name.to_s.downcase} d-inline-flex align-items-center") do
+              render(Display::InfoTooltipComponent.new(text: tooltip, icon: 'external-link.svg'))
+            end
+          else
+            inline_svg_tag 'icons/external-link.svg', class: "ml-1 federated-icon-#{name.to_s.downcase} #{color ? '' : 'd-none'}"
+          end
         end
         out.html_safe
       end
     end
+  end
+
+  def federated_from_tooltip(source_ids)
+    links = Array(source_ids).compact.uniq.map do |sid|
+      config = ontology_portal_config(sid)&.last || internal_portal_config(sid) || {}
+      link_to(ontoportal_ui_link(sid), ontoportal_ui_link(sid),
+              style: "font-weight: 600;#{" color: #{config[:color]} !important" if config[:color]}",
+              target: '_blank')
+    end.join(', ')
+    "Federated ontology from #{links}".html_safe
   end
 
   def federated_search_counts(search_results)
