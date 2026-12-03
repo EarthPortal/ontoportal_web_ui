@@ -678,8 +678,9 @@ module SubmissionInputsHelper
     end
   end
 
-  # { attribute => { filled: true/false, agent: true/false } } for these fields, from the saved values of the submission;
-  # nil when its values could not be read. agent: filled only when an agent is chosen (completeness_bar_controller.js)
+  # { attribute => { filled: true/false, agent: true/false, recommended: true/false } } for these fields, from the saved
+  # values of the submission; nil when its values could not be read. agent: filled only when an agent is chosen,
+  # recommended: a Recommended field (RECOMMENDED_ATTRIBUTES, the color of the bar) (completeness_bar_controller.js)
   def completeness_fields(submission)
     return nil if submission.nil?
 
@@ -690,7 +691,8 @@ module SubmissionInputsHelper
       rescue StandardError
         nil
       end
-      [attribute, { filled: !metadata_value_blank?(value), agent: Array(attr_metadata['enforce']).include?('Agent') }]
+      [attribute, { filled: !metadata_value_blank?(value), agent: Array(attr_metadata['enforce']).include?('Agent'),
+                    recommended: RECOMMENDED_ATTRIBUTES.include?(attribute) }]
     end
   end
 
@@ -701,14 +703,20 @@ module SubmissionInputsHelper
     (fields.values.count { |field| field[:filled] } * 100.0 / fields.size).round
   end
 
-  # Color of the completeness bar (edit-ontology.scss)
-  def completeness_level(percent)
-    if percent < 40
-      'low'
-    elsif percent < 70
+  # Color of the completeness bar (edit-ontology.scss), from the Recommended fields only (not from the percentage
+  # shown in the bar): all of them filled: high (green); more than 50% filled: medium (yellow); else: low (orange).
+  # Same rule as completeness_bar_controller.js
+  def completeness_level(fields)
+    recommended = fields.values.select { |field| field[:recommended] }
+    return 'low' if recommended.empty?
+
+    filled = recommended.count { |field| field[:filled] }
+    if filled == recommended.size
+      'high'
+    elsif filled * 100.0 / recommended.size > 50
       'medium'
     else
-      'high'
+      'low'
     end
   end
 
