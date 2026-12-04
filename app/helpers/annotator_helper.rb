@@ -60,6 +60,12 @@ module AnnotatorHelper
     results_table_header
   end
 
+  def humanize_matched_text(text)
+    return text if text.blank?
+
+    text == text.upcase ? text.split.map(&:capitalize).join(' ') : text
+  end
+
   def direct_annotation(annotation)
     ontology = annotation.annotatedClass.links['ontology'] rescue nil
 
@@ -69,6 +75,9 @@ module AnnotatorHelper
       context: [],
       type: 'direct'
     }
+    if row[:class] && row[:class][:text].blank?
+      row[:class][:text] = humanize_matched_text(annotation.annotations&.first&.text)
+    end
     unless params[:score].eql?('none')
       row[:score] = annotation.score.nil? ? '' : format('%.2f', annotation.score)
     end
