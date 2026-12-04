@@ -20,10 +20,24 @@ export default class extends Controller {
         this.change(event)
     }
     change(event){
+        if (event.target && event.target.name === 'portals[]') {
+            this.#reloadModal()
+            return
+        }
         const formData = new FormData(this.formTarget);
         const url = this.frameTarget.getAttribute('src').split('?')[0];
         this.frameTarget.src = url + '?' + new URLSearchParams(formData).toString();
         this.#updateTableNumbers(event)
+    }
+
+    #reloadModal(){
+        const modalFrame = document.getElementById('application_modal_content')
+        if (!modalFrame) return
+        const portals = Array.from(this.formTarget.querySelectorAll('input[name="portals[]"]:checked')).map(input => input.value)
+        const url = new URL('/ontologies_selector', window.location.origin)
+        url.searchParams.set('id', this.idValue)
+        url.searchParams.set('portals', portals.join(','))
+        modalFrame.src = url.toString()
     }
     selectall(event) {
         const selectText = `\n${this.selectAllValue}\n`;
