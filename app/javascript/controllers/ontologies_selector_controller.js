@@ -7,6 +7,15 @@ export default class extends Controller {
         selectAll: String,
         unselectAll: String
       }
+    syncPortals(event){
+        const link = event.currentTarget
+        const form = this.element.closest('form')
+        if (!form || !link) return
+        const portals = Array.from(form.querySelectorAll('input[name="portals[]"]:checked')).map(input => input.value)
+        const url = new URL(link.href, window.location.origin)
+        url.searchParams.set('portals', portals.join(','))
+        link.href = url.toString()
+    }
     input(event){
         this.change(event)
     }
