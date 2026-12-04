@@ -66,7 +66,22 @@ export default class extends Controller {
                 selectorVal.click();
             }
         }
+        this.#syncPortalsToPage();
         this.exitTarget.click();
+    }
+
+    #syncPortalsToPage() {
+        const modalPortals = new Set(
+            Array.from(this.formTarget.querySelectorAll('input[name="portals[]"]:checked')).map(input => input.value)
+        );
+        document.querySelectorAll('input[name="portals[]"]').forEach(input => {
+            if (this.element.contains(input)) return;
+            const shouldCheck = modalPortals.has(input.value);
+            if (input.checked !== shouldCheck) {
+                input.checked = shouldCheck;
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
     }
     clear() {
         const selectedItems = document.getElementById(`select_${this.idValue}`).parentNode.querySelectorAll('a');
