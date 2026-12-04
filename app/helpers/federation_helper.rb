@@ -154,6 +154,17 @@ module FederationHelper
     "#{output} in #{sprintf("%.2f", time)}s"
   end
 
+  def request_portals_labels
+    request_portals.map do |x|
+      config = federated_portal_config(x)
+      if config
+        config[:name]
+      elsif portal_name.downcase.eql?(x.downcase)
+        portal_name
+      end
+    end.compact.uniq.join(", ")
+  end
+
   def federated_request?
     params[:portals]
   end

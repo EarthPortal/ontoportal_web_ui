@@ -469,7 +469,7 @@ class OntologiesController < ApplicationController
 
   def ontologies_selector_results
     @ontologies = LinkedData::Client::Models::Ontology.all(include_views: params[:showOntologyViews])
-    @total_ontologies_number = @ontologies.length
+    @total_ontologies_number = @ontologies.map(&:acronym).uniq.length
     @input = params[:input] || ''
     @ontologies.sort_by! { |ontology| ontology.name.downcase }
     @ontologies = @ontologies.select { |ontology| ontology.name.downcase.include?(@input.downcase) || ontology.acronym.downcase.include?(@input.downcase) }
