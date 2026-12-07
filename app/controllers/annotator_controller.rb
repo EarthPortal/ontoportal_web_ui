@@ -123,7 +123,6 @@ class AnnotatorController < ApplicationController
           @results[index][:score] = @results[index][:score].to_i + row[:score].to_i
         else
           @results.push(row)
-          @direct_results += 1
         end
       end
 
