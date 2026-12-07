@@ -347,6 +347,40 @@ module FederationHelper
     content_tag(:div, out, class: 'd-flex align-items-center')
   end
 
+  def canonical_portal_index(ontologies, submissions)
+    local = portal_name.to_s.downcase
+    by_acronym = Hash.new { |h, k| h[k] = [] }
+    Array(ontologies).each do |o|
+      acronym = o.acronym.to_s
+      next if acronym.empty?
+
+      config = ontology_portal_config(o.id)&.last || internal_portal_config(o.id) || {}
+      portal = config[:name].to_s.downcase
+      next if portal.empty?
+
+      by_acronym[acronym] << {
+        portal: portal, id: o.id.to_s, acronym: acronym, name: o.name.to_s,
+        pullLocation: submission_pull_location(submissions, o.id)
+      }
+    end
+
+    canonical = {}
+    found_in = {}
+    by_acronym.each do |key, entries|
+      portals = entries.map { |e| e[:portal] }.uniq
+      canon = portals.include?(local) ? local : (most_referred_portal(entries) || portals.first)
+      canonical[key] = canon
+      found_in[key] = entries.reject { |e| e[:portal].eql?(canon) }
+                             .map { |e| { id: e[:id], acronym: e[:acronym], name: e[:name] } }
+    end
+    [canonical, found_in]
+  end
+
+  def submission_pull_location(submissions, ontology_id)
+    acronym = ontology_id.to_s.split('/').last
+    Array(submissions).find { |s| s.id.present? && s.id.split('/')[-3].eql?(acronym) }&.pullLocation
+  end
+
   private
 
   def counts_ontology_ids_by_portal_name(portals_ids)

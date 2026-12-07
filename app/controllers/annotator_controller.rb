@@ -45,9 +45,11 @@ class AnnotatorController < ApplicationController
     annotator_results(uri)
     add_pull_locations(@results)
     @results = merge_annotator_results(@results)
+    attach_found_in(@results)
     @federation_counts = counts_ontology_ids_by_portal_name(
       Array(@results).map { |x| Array(x[:ontologies]).map { |o| o[:id] } }.flatten
     )
+    @direct_results = @federation_counts.values.sum
   end
 
   def merge_annotator_results(results)
@@ -66,10 +68,19 @@ class AnnotatorController < ApplicationController
   def add_pull_locations(results)
     return unless results
 
-    all_submissions = LinkedData::Client::Models::OntologySubmission.all(include: 'pullLocation', include_views: true, display_links: false, display_context: false)
     results.each do |x|
       o = x[:ontology]
-      o[:pullLocation] = all_submissions.select { |s| s.id.present? && s.id.split('/')[-3].eql?(o[:id].split('/').last) }.first&.pullLocation
+      o[:pullLocation] = @all_submissions.select { |s| s.id.present? && s.id.split('/')[-3].eql?(o[:id].split('/').last) }.first&.pullLocation
+    end
+  end
+
+  def attach_found_in(results)
+    return unless results
+
+    results.each do |x|
+      acronym = x[:ontology][:id].to_s.split('/').last
+      others = @found_in_by_acronym[acronym] || []
+      x[:ontologies] = ([x[:ontology]] + others).uniq { |o| o[:id] }
     end
   end
 
@@ -101,7 +112,9 @@ class AnnotatorController < ApplicationController
     params[:portals] = params[:portals]&.join(',')
     set_federated_portals
     @ontologies = LinkedData::Client::Models::Ontology.all({ include_views: true }).map { |o| [o.id.to_s, o] }.to_h
-    annotations = find_annotations(api_params, @ontologies)
+    @all_submissions = LinkedData::Client::Models::OntologySubmission.all(include: 'pullLocation', include_views: true, display_links: false, display_context: false)
+    @canonical_by_acronym, @found_in_by_acronym = canonical_portal_index(@ontologies.values, @all_submissions)
+    annotations = find_annotations(api_params, @canonical_by_acronym)
     @federation_errors = []
     Array(annotations).each do |annotation|
       @federation_errors << annotation.errors if federation_error?(annotation)

@@ -21,28 +21,27 @@ module AnnotatorHelper
     api_params
   end
 
-  def find_annotations(api_params, ontologies)
+  def find_annotations(api_params, canonical)
+    local = portal_name.to_s.downcase
+    selected = api_params[:ontologies].presence&.split(',')&.map { |x| x.split('/').last }
+    requested = selected || canonical.keys
+
     filtered_params = {}
     request_portals.each do |portal|
-      name = portal.downcase.eql?(portal_name.downcase) ? '' : portal.downcase
-      filtered_params[name] = api_params.dup
-      api_params[:ontologies] ||= ''
-      filtered_params[name][:ontologies] = api_params[:ontologies].split(',').select do |ont|
-        filtered_ontologies = ontologies.values.select { |o| o.acronym == ont.split('/').last }
-        next false if filtered_ontologies.empty?
+      pname = portal.to_s.downcase
+      key = pname.eql?(local) ? '' : pname
+      acronyms = requested.select { |acronym| canonical[acronym].to_s.eql?(pname) }
 
-        filtered_ontologies.any? do |ontology|
-          config = ontology_portal_config(ontology.id)&.last || internal_portal_config(ontology.id) || {}
-          next false if config.blank?
-
-          portal.downcase.eql?(config[:name].downcase)
-        end
-      end.map { |x| x.split('/').last }.uniq.join(',')
+      filtered_params[key] = api_params.dup
+      filtered_params[key][:ontologies] =
+        (key.empty? && selected.nil?) ? '' : acronyms.uniq.join(',')
     end
 
-    filtered_params.select! { |_k, v| !v[:ontologies].blank? } unless params[:ontologies].blank?
+    filtered_params.reject! do |k, v|
+      (!k.empty? || !selected.nil?) && v[:ontologies].blank?
+    end
 
-    LinkedData::Client::Models::Class.federated_get(filtered_params) do |url|
+    LinkedData::Client::Models::Class.federated_routed_get(filtered_params) do |url|
       "#{url}/annotator"
     end
   end
