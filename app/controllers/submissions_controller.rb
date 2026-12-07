@@ -3,6 +3,7 @@ class SubmissionsController < ApplicationController
   layout :determine_layout
   before_action :authorize_and_redirect, :only => [:edit, :update, :create, :new]
   before_action :authorize_read_only, :only => [:new, :create, :edit, :update]
+  before_action :authorize_ontology_admin, only: [:new, :create]
   before_action :submission_metadata, only: [:create, :edit, :new, :update, :index]
   
 
@@ -23,7 +24,6 @@ class SubmissionsController < ApplicationController
 
   # When getting "Add submission" form to display
   def new
-    @ontology = LinkedData::Client::Models::Ontology.find_by_acronym(params[:ontology_id]).first
     @submission = @ontology.explore.latest_submission || LinkedData::Client::Models::OntologySubmission.new
     @submission.id = nil
     @categories = LinkedData::Client::Models::Category.all
@@ -194,6 +194,15 @@ class SubmissionsController < ApplicationController
 
 
   private
+
+  # Only the administrators of the ontology and the portal administrators can add a version to it: the same rule
+  # as the "Add new submission" button of the ontology page (OntologiesHelper#new_submission_button)
+  def authorize_ontology_admin
+    @ontology = LinkedData::Client::Models::Ontology.find_by_acronym(params[:ontology_id]).first
+    return ontology_not_found(params[:ontology_id]) if @ontology.nil?
+
+    redirect_to_home unless @ontology.admin?(session[:user])
+  end
 
   # The submission with only the fields of the Edit tabs (Recommended ones included), or nil if it can not be read
   # (then no count and no completeness bar are shown)
