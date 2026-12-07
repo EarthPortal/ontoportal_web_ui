@@ -1,362 +1,166 @@
 import { Controller } from "@hotwired/stimulus"
 import { UseModal } from "../../mixins/useModal"
 
+// Connects to data-controller="project-summary"
+// Recap of the new project form shown before it is submitted
 export default class extends Controller {
-    static values = {
-        targetModal: { type: String, default: '#submissionModal' }
-    }
+  static values = {
+    targetModal: { type: String, default: '#projectSummaryModal' },
+    form: { type: String, default: '#new_project' }
+  }
 
-    connect() {
-        this.modal = new UseModal()
-        this.boundHide = this.hide.bind(this)
-        this.boundShowSummaryManually = this.showSummaryManually.bind(this)
-        
-        this.modal.onClose(this.element, this.boundHide)
-        document.addEventListener('show-summary-modal', this.boundShowSummaryManually)
-        document.addEventListener('shown.bs.modal', this.handleModalShown.bind(this))
-        
-        this.setupModalObserver()
-    }
+  connect() {
+    this.modal = new UseModal()
+    this.modalElement = document.querySelector(this.targetModalValue)
+    this.boundRefresh = this.refresh.bind(this)
+    // the modal is opened with jQuery (Bootstrap 4), its events don't reach native listeners
+    if (this.modalElement) this.modal.onShow(this.modalElement, this.boundRefresh)
+  }
 
-    handleModalShown(event) {
-        if (event.target.id === 'submissionModal') {
-            this.populateSummary()
-            this.validateRequiredFields()
-        }
-    }
+  disconnect() {
+    if (this.modalElement) this.modal.onShowRemoveEvent(this.modalElement, this.boundRefresh)
+  }
 
-    setupModalObserver() {
-        const modalElement = document.getElementById('submissionModal')
-        if (!modalElement) return
-        
-        this.modalObserver = new MutationObserver(() => {
-            if (modalElement.classList.contains('show')) {
-                setTimeout(() => {
-                    this.populateSummary()
-                    this.validateRequiredFields()
-                }, 50)
-            }
-        })
-        
-        this.modalObserver.observe(modalElement, { attributes: true })
-    }
+  refresh() {
+    this.populateSummary()
+    this.validateRequiredFields()
+  }
 
-    disconnect() {
-        this.modal.onCloseRemoveEvent(this.element, this.boundHide)
-        document.removeEventListener('show-summary-modal', this.boundShowSummaryManually)
-        
-        if (this.modalObserver) {
-            this.modalObserver.disconnect()
-        }
-    }
+  cancel(event) {
+    event.preventDefault()
+    this.hide()
+  }
 
-    showSummaryManually() {
-        const modalElement = document.getElementById('submissionModal')
-        if (!modalElement) return
-        
-        const bsModal = new bootstrap.Modal(modalElement)
-        const onceShown = () => {
-            this.populateSummary()
-            this.validateRequiredFields()
-            modalElement.removeEventListener('shown.bs.modal', onceShown)
-        }
-        
-        modalElement.addEventListener('shown.bs.modal', onceShown)
-        bsModal.show()
-    }
+  confirm(event) {
+    event.preventDefault()
+    if (this.validateRequiredFields()) this.form?.requestSubmit()
+  }
 
-    cancel(event) {
-        event.preventDefault()
-        this.hide()
-    }
+  hide() {
+    if (this.modalElement) this.modal.hideModal(this.modalElement)
+  }
 
-    confirm(event) {
-        event.preventDefault()
-        
-        if (this.validateRequiredFields()) {
-            const form = document.querySelector('form#new_project')
-            if (form) form.requestSubmit()
-        }
-    }
+  get form() {
+    return document.querySelector(this.formValue)
+  }
 
-    hide() {
-        const target = document.querySelector(this.targetModalValue)
-        if (target) this.modal.hideModal(target)
-    }
+  field(selector) {
+    return this.form?.querySelector(selector)
+  }
 
-    populateSummary() {
-        const getByName = (name) => {
-            const el = document.querySelector(`[name="${name}"]`)
-            return el ? (el.value?.trim() ? el.value : "/") : "/"
-        }
-        
-        this.updateSummaryField('title', getByName('project[name]'))
-        this.updateSummaryField('acronym', getByName('project[acronym]'))
-        this.updateSummaryField('description', getByName('project[description]'))
-        this.updateSummaryField('start-date', getByName('project[start_date]'))
-        this.updateSummaryField('end-date', getByName('project[end_date]'))
-        this.updateSummaryField('homepage', getByName('project[homePage]'))
-        this.updateSummaryField('grant-number', getByName('project[grant_number]'))
-        
-        this.updateKeywordsField()
-        this.updateContactField()
-        this.updateOrganizationField()
-        this.updateFunderField()
-        this.updateLogoDisplay()
-        this.updateOntologiesList()
-    }
-    
-    updateKeywordsField() {
-        const keywordsSelect = document.querySelector('[name="project[keywords][]"]')
-        let keywordsValue = "/"
-        
-        if (keywordsSelect) {
-            if (keywordsSelect.selectedOptions?.length > 0) {
-                keywordsValue = Array.from(keywordsSelect.selectedOptions)
-                    .map(opt => opt.textContent.trim())
-                    .filter(Boolean)
-                    .join(', ')
-            } else if (keywordsSelect.value) {
-                keywordsValue = keywordsSelect.value
-            }
-        }
-        
-        this.updateSummaryField('keywords', keywordsValue)
-    }
-    
-    updateContactField() {
-        const contactChips = document.querySelectorAll('.contact-project-input-field .agent-chip-name')
-        let contactValue = "/"
-        
-        if (contactChips.length > 0) {
-            contactValue = Array.from(contactChips)
-                .map(chip => chip.textContent.trim())
-                .filter(Boolean)
-                .join(', ')
-        }
-        
-        this.updateSummaryField('contact', contactValue || "/")
-    }
-    
-    updateOrganizationField() {
-        const orgChip = document.querySelector('.organization-project-input-field .agent-chip-name')
-        this.updateSummaryField('organization', orgChip?.textContent.trim() || "/")
-    }
-    
-    updateFunderField() {
-        const funderDisplayInput = document.querySelector('input[name="project_funder_display"]')
-        if (funderDisplayInput?.value.trim()) {
-            this.updateSummaryField('funder', funderDisplayInput.value.trim())
-        }
-    }
-    
-    updateLogoDisplay() {
-        const logoUrl = document.querySelector('[name="project[logo]"]')?.value.trim()
-        const logoImg = document.getElementById('summary-logo-img')
-        
-        if (logoImg) {
-            logoImg.src = (logoUrl && logoUrl !== "/") ? logoUrl : "/"
-            logoImg.style.display = (logoUrl && logoUrl !== "/") ? "inline-block" : "none"
-        }
-    }
-    
-    updateOntologiesList() {
-        const ontologySelect = document.querySelector('[name="project[ontologyUsed][]"], #project_ontologies')
-        let ontologiesHtml = '<li class="text-muted">/</li>'
-        
-        if (ontologySelect?.selectedOptions?.length > 0) {
-            ontologiesHtml = Array.from(ontologySelect.selectedOptions)
-                .map(option => `<li>${option.textContent}</li>`)
-                .join('')
-        }
-        
-        const ontologiesElement = document.querySelector('#summary-ontologies')
-        if (ontologiesElement) ontologiesElement.innerHTML = ontologiesHtml
-    }
+  valueOf(name) {
+    return this.field(`[name="${name}"]`)?.value?.trim() || "/"
+  }
 
-    validateRequiredFields() {
+  populateSummary() {
+    this.updateSummaryField('title', this.valueOf('project[name]'))
+    this.updateSummaryField('acronym', this.valueOf('project[acronym]'))
+    this.updateSummaryField('description', this.valueOf('project[description]'))
+    this.updateSummaryField('start-date', this.valueOf('project[start_date]'))
+    this.updateSummaryField('end-date', this.valueOf('project[end_date]'))
+    this.updateSummaryField('grant-number', this.valueOf('project[grant_number]'))
+    this.updateSummaryField('funder', this.valueOf('project_funder_display'))
+    this.updateSummaryField('keywords', this.selectedLabels('[name="project[keywords][]"]').join(', ') || "/")
+    this.updateSummaryField('contact', this.chipNames('.contact-project-input-field').join(', ') || "/")
+    this.updateSummaryField('organization', this.chipNames('.organization-project-input-field')[0] || "/")
+    this.updateHomepage(this.valueOf('project[homePage]'))
+    this.updateLogo(this.valueOf('project[logo]'))
+    this.updateOntologiesList()
+  }
+
+  selectedLabels(selector) {
+    return Array.from(this.field(selector)?.selectedOptions || []).map(option => option.textContent.trim()).filter(Boolean)
+  }
+
+  chipNames(containerSelector) {
+    return Array.from(this.form?.querySelectorAll(`${containerSelector} .agent-chip-name`) || [])
+      .map(chip => chip.textContent.trim())
+      .filter(Boolean)
+  }
+
+  updateHomepage(url) {
+    const link = this.element.querySelector('#summary-homepage')
+    if (!link) return
+
+    link.textContent = url
+    // only web links are links, like on the project page
+    link.href = /^https?:\/\//i.test(url) ? url : "#"
+  }
+
+  updateLogo(url) {
+    const logo = this.element.querySelector('#summary-logo-img')
+    if (!logo) return
+
+    const hasLogo = url !== "/"
+    if (hasLogo) logo.src = url
+    else logo.removeAttribute('src')
+    logo.classList.toggle('d-none', !hasLogo)
+  }
+
+  updateOntologiesList() {
+    const list = this.element.querySelector('#summary-ontologies')
+    if (!list) return
+
+    const names = this.selectedLabels('[name="project[ontologyUsed][]"]')
+    list.replaceChildren(...(names.length > 0 ? names : ['/']).map(name => {
+      const item = document.createElement('li')
+      item.textContent = name
+      if (names.length === 0) item.classList.add('text-muted')
+      return item
+    }))
+  }
+
+  // Quick checks before submitting; the API validates the values (acronym, homepage, dates) and its errors are shown on the form
+  validateRequiredFields() {
     const requiredFields = [
-        { name: 'project[name]', display: 'Project Title', summaryId: 'title', errorId: 'title-error' },
-        { name: 'project[acronym]', display: 'Project Acronym', summaryId: 'acronym', errorId: 'acronym-error' },
-        { name: 'project[description]', display: 'Project Description', summaryId: 'description', errorId: 'description-error' },
-        { name: 'project[homePage]', display: 'Homepage', summaryId: 'homepage', errorId: 'homepage-error' }
+      { name: 'project[name]', summaryId: 'title', errorId: 'title-error' },
+      { name: 'project[acronym]', summaryId: 'acronym', errorId: 'acronym-error' },
+      { name: 'project[description]', summaryId: 'description', errorId: 'description-error' },
+      { name: 'project[homePage]', summaryId: 'homepage', errorId: 'homepage-error' }
     ]
-    
-    const ontologySelect = document.querySelector('[name="project[ontologyUsed][]"], #project_ontologies')
-    const ontologiesSelected = ontologySelect?.selectedOptions?.length > 0
-    
-    const keywordsSelect = document.querySelector('[name="project[keywords][]"]')
-    const keywordsSelected = keywordsSelect?.selectedOptions?.length > 0 || 
-                            (keywordsSelect?.value && keywordsSelect.value.trim() !== '')
-    
+
     this.clearValidationWarnings()
-    
-    const missingFields = []
     let hasErrors = false
-    
+    const fail = (summaryId, errorId) => {
+      this.showFieldError(summaryId, errorId)
+      hasErrors = true
+    }
+
     requiredFields.forEach(field => {
-        const el = document.querySelector(`[name="${field.name}"]`)
-        const value = el ? el.value?.trim() : ''
-        
-        if (!value) {
-            missingFields.push(field)
-            this.showFieldError(field.summaryId, field.errorId)
-            hasErrors = true
-        } else if (field.name === 'project[acronym]') {
-            const acronymErrors = this.validateAcronym(value)
-            if (acronymErrors.length > 0) {
-                acronymErrors.forEach(error => {
-                    this.showFieldError('acronym', `acronym-${error[0]}-error`)
-                })
-                hasErrors = true
-            }
-        }
+      if (this.valueOf(field.name) === "/") fail(field.summaryId, field.errorId)
     })
-    
-    if (!ontologiesSelected) {
-        missingFields.push({ display: 'Ontologies', errorId: 'ontologies-error' })
-        this.showFieldError('ontologies', 'ontologies-error')
-        hasErrors = true
-    }
-    
-    if (!keywordsSelected) {
-        missingFields.push({ display: 'Keywords', errorId: 'keywords-error' })
-        this.showFieldError('keywords', 'keywords-error')
-        hasErrors = true
-    }
-    
+    if (this.selectedLabels('[name="project[ontologyUsed][]"]').length === 0) fail('ontologies', 'ontologies-error')
+    if (this.selectedLabels('[name="project[keywords][]"]').length === 0) fail('keywords', 'keywords-error')
 
-    const startDateInput = document.querySelector('[name="project[start_date]"]')
-    const endDateInput = document.querySelector('[name="project[end_date]"]')
-    
-    if (startDateInput?.value && endDateInput?.value) {
-        const startDate = new Date(startDateInput.value)
-        const endDate = new Date(endDateInput.value)
-    
-        if (startDate > endDate) {
-            this.showFieldError('end-date', 'date-range-error')
-            hasErrors = true
-        }
-    }
-
-
-    const homepageInput = document.querySelector('[name="project[homePage]"]');
-    if (homepageInput?.value?.trim() && homepageInput.value !== '/') {
-        if (!this.validateUri(homepageInput.value.trim())) {
-            this.showFieldError('homepage', 'homepage-uri-error');
-            hasErrors = true;
-        }
-    }
+    const startDate = this.field('[name="project[start_date]"]')?.value
+    const endDate = this.field('[name="project[end_date]"]')?.value
+    if (startDate && endDate && new Date(startDate) > new Date(endDate)) fail('end-date', 'date-range-error')
 
     if (hasErrors) {
-        this.showValidationAlert()
-        
-        const confirmBtn = document.querySelector('#submit-project-btn')
-        if (confirmBtn) {
-            confirmBtn.disabled = true
-        }
+      this.element.querySelector('#validation-alert-container')?.classList.remove('d-none')
+      this.confirmButton()?.setAttribute('disabled', 'disabled')
     }
-    
     return !hasErrors
-}
-    
-    showFieldError(summaryId, errorId) {
-        const summaryEl = document.querySelector(`#summary-${summaryId}`)
-        if (summaryEl) {
-            summaryEl.classList.add('text-danger')
-        }
-        
-        const errorEl = document.querySelector(`#${errorId}`)
-        if (errorEl) {
-            errorEl.classList.remove('d-none')
-        }
-    }
-    
-    showValidationAlert() {
-        const alertContainer = document.querySelector('#validation-alert-container')
-        if (alertContainer) {
-            alertContainer.classList.remove('d-none')
-        }
-    }
-    
-    clearValidationWarnings() {
-        const alertContainer = document.querySelector('#validation-alert-container')
-        if (alertContainer) {
-            alertContainer.classList.add('d-none')
-        }
-        
-        const errorMessages = document.querySelectorAll('.invalid-feedback')
-        errorMessages.forEach(el => {
-            el.classList.add('d-none')
-        })
-        
-        const highlightedElements = document.querySelectorAll('.text-danger')
-        highlightedElements.forEach(el => {
-            el.classList.remove('text-danger')
-        })
-        
-        const confirmBtn = document.querySelector('#submit-project-btn')
-        if (confirmBtn) {
-            confirmBtn.disabled = false
-        }
-    }    
+  }
 
-    validateUri(uri) {
-        if (!uri || uri === '/') return true;
-        
-        if (!uri.match(/^https:\/\//)) {
-            return false;
-        }
-        if (uri === 'https://' || uri.match(/^https:\/\/\s*$/)) {
-            return false;
-        }
+  showFieldError(summaryId, errorId) {
+    this.element.querySelector(`#summary-${summaryId}`)?.classList.add('text-danger')
+    this.element.querySelector(`#${errorId}`)?.classList.remove('d-none')
+  }
 
-        try {
-            const url = new URL(uri);
-            return url.hostname && url.hostname.length > 0;
-        } catch (e) {
-            return false;
-        }
-    }
+  clearValidationWarnings() {
+    this.element.querySelector('#validation-alert-container')?.classList.add('d-none')
+    this.element.querySelectorAll('.invalid-feedback').forEach(el => el.classList.add('d-none'))
+    this.element.querySelectorAll('[id^="summary-"].text-danger').forEach(el => el.classList.remove('text-danger'))
+    this.confirmButton()?.removeAttribute('disabled')
+  }
 
-    validateAcronym(acronym) {
-    const errors = []
-    
-    if (!acronym.match(/^[a-zA-Z]/)) {
-        errors.push(['start-letter'])
-    }
-    
-    if (acronym.match(/[a-z]/)) {
-        errors.push(['capital-letters'])
-    }
-    
-    if (acronym.match(/[^-_0-9a-zA-Z]/)) {
-        errors.push(['special-chars'])
-    }
-    
-    if (acronym.length > 16) {
-        errors.push(['length'])
-    }
-    
-    return errors
-}
+  confirmButton() {
+    return this.element.querySelector('#submit-project-btn')
+  }
 
-    updateSummaryField(id, value) {
-        if (id === 'homepage') {
-            const element = document.querySelector(`#summary-homepage`)
-            if (element) {
-                element.textContent = value
-                element.href = (value && value !== "/" ? value : "#")
-                element.target = "_blank"
-            }
-            return
-        }
-        
-        const element = document.querySelector(`#summary-${id}`) ||
-                        document.querySelector(`[id="summary-${id}"]`) ||
-                        document.querySelector(`[data-summary-id="${id}"]`)
-        if (element) {
-            element.textContent = value
-        }
-    }
+  updateSummaryField(id, value) {
+    const element = this.element.querySelector(`#summary-${id}`)
+    if (element) element.textContent = value
+  }
 }
