@@ -83,12 +83,11 @@ class RecommenderController < ApplicationController
       @results.max_by { |element| element[:final_score] }[:highlighted] = true
     end
 
-    if params[:output_type].eql?('2')
-      @results.sort_by! { |result| -result[:final_score].to_f }
-    else
+    unless params[:output_type].eql?('2')
       @results = merge_recommender_results(@results)
       attach_found_in(@results)
     end
+    @results.sort_by! { |result| -result[:final_score].to_f }
 
     @time = Time.current - start_time
     counted_ids =

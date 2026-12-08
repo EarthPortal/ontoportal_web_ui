@@ -97,7 +97,7 @@
             %div
               = "#{request_portals_names(@federation_counts, @time)}".html_safe
         .recommender-table-container
-          = render TableComponent.new(id: 'recommender-table', borderless: true, outline: true, sort_column: '0', no_init_sort: params[:output_type].eql?('2'), paging: true, searching: true) do |t|
+          = render TableComponent.new(id: 'recommender-table', borderless: true, outline: true, sort_column: '0', no_init_sort: true, paging: true, searching: true) do |t|
             - t.header do |h|
               - @results_table_header.each do |header|
                 - h.th do
