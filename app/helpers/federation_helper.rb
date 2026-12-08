@@ -336,7 +336,7 @@ module FederationHelper
     counts_ontology_ids_by_portal_name(ids)
   end
 
-  def federation_buttons(ontology_sources)
+  def federation_buttons(ontology_sources, vertical: false)
     out = Array(ontology_sources).map do |id|
       config = ontology_portal_config(id)&.last || internal_portal_config(id) || {}
       next if config.blank?
@@ -344,7 +344,8 @@ module FederationHelper
         portal_button(name: config[:name], color: config[:color], light_color: config[:"light-color"], link: ontoportal_ui_link(id), tooltip: "Source #{config[:name]}")
       end
     end.join.html_safe
-    content_tag(:div, out, class: 'd-flex align-items-center')
+    classes = vertical ? 'd-flex flex-column align-items-start' : 'd-flex align-items-center'
+    content_tag(:div, out, class: classes, style: vertical ? 'gap: 0.25rem;' : nil)
   end
 
   def canonical_portal_index(ontologies, submissions)
@@ -379,6 +380,28 @@ module FederationHelper
   def submission_pull_location(submissions, ontology_id)
     acronym = ontology_id.to_s.split('/').last
     Array(submissions).find { |s| s.id.present? && s.id.split('/')[-3].eql?(acronym) }&.pullLocation
+  end
+
+  def canonical_filtered_params(api_params, canonical)
+    local = portal_name.to_s.downcase
+    selected = api_params[:ontologies].presence&.split(',')&.map { |x| x.split('/').last }
+    requested = selected || canonical.keys
+
+    filtered_params = {}
+    request_portals.each do |portal|
+      pname = portal.to_s.downcase
+      key = pname.eql?(local) ? '' : pname
+      acronyms = requested.select { |acronym| canonical[acronym].to_s.eql?(pname) }
+
+      filtered_params[key] = api_params.dup
+      filtered_params[key][:ontologies] =
+        (key.empty? && selected.nil?) ? '' : acronyms.uniq.join(',')
+    end
+
+    filtered_params.reject! do |k, v|
+      (!k.empty? || !selected.nil?) && v[:ontologies].blank?
+    end
+    filtered_params
   end
 
   private

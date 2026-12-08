@@ -22,26 +22,7 @@ module AnnotatorHelper
   end
 
   def find_annotations(api_params, canonical)
-    local = portal_name.to_s.downcase
-    selected = api_params[:ontologies].presence&.split(',')&.map { |x| x.split('/').last }
-    requested = selected || canonical.keys
-
-    filtered_params = {}
-    request_portals.each do |portal|
-      pname = portal.to_s.downcase
-      key = pname.eql?(local) ? '' : pname
-      acronyms = requested.select { |acronym| canonical[acronym].to_s.eql?(pname) }
-
-      filtered_params[key] = api_params.dup
-      filtered_params[key][:ontologies] =
-        (key.empty? && selected.nil?) ? '' : acronyms.uniq.join(',')
-    end
-
-    filtered_params.reject! do |k, v|
-      (!k.empty? || !selected.nil?) && v[:ontologies].blank?
-    end
-
-    LinkedData::Client::Models::Class.federated_routed_get(filtered_params) do |url|
+    LinkedData::Client::Models::Class.federated_routed_get(canonical_filtered_params(api_params, canonical)) do |url|
       "#{url}/annotator"
     end
   end
@@ -155,12 +136,17 @@ module AnnotatorHelper
     end
   end
 
-  def annotator_external_ontology(ontology)
+  def annotator_ontology_link(result)
+    ontology = result[:ontology]
+    sources = Array(result[:ontologies]).map { |o| o[:id] }
+    sources.reject! { |id| id.include?(portal_name.downcase) } if sources.size.eql?(1)
     config = ontology_portal_config(ontology[:id])&.last || internal_portal_config(ontology[:id]) || {}
-    content_tag(:div, class: 'd-flex align-items-center') do
-      out = federation_link(id: ontology[:id], title: ontology[:name], color: config[:color], name: config[:name])
-      out += portal_button(name: config[:name], color: config[:color], light_color: config[:'light-color'])
-      out.html_safe
+    tooltip = federated_from_tooltip(sources.presence || [ontology[:id]])
+    content_tag :div, class: 'd-flex align-items-center', style: 'gap: 0.75rem;' do
+      name = content_tag(:div, style: 'width: 230px; flex-shrink: 0;') do
+        link_to federation_link(id: ontology[:id], title: ontology[:name], color: config[:color], name: config[:name], tooltip: tooltip), ontoportal_ui_link(ontology[:id])
+      end
+      name + federation_buttons(sources, vertical: true)
     end
   end
 end
