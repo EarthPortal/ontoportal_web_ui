@@ -26,6 +26,7 @@ module RecommenderHelper
   def recommendation_ontology_link(recommendation)
     ontology = recommendation[:ontologies].first
     other_sources = Array(recommendation[:sources]).map { |s| s[:id] }
+    other_sources.reject! { |id| id.include?(portal_name.downcase) } if other_sources.size.eql?(1)
     config = ontology_portal_config(ontology[:id])&.last || internal_portal_config(ontology[:id]) || {}
     label = ontology[:acronym]
     tooltip = federated_from_tooltip(other_sources.presence || [ontology[:id]])

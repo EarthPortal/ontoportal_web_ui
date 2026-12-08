@@ -67,17 +67,10 @@
                   = header
             - @results.each do |result|
               - t.row do |r|
-                - r.td(width: "40%") do
+                - r.td do
                   = annotator_class_label_fetcher(result[:class], result[:ontology])
                 - r.td do
-                  %div.d-flex.flex-column
-                    - Array(result[:ontologies]).each do |ontology|
-                      = link_to ontoportal_ui_link(ontology[:id]) do
-                        %div.my-1
-                          - if internal_ontology?(ontology[:id])
-                            = ontology[:name]
-                          - else
-                            = annotator_external_ontology(ontology)
+                  = annotator_ontology_link(result)
                 - r.td do
                   - result[:context].each do |context|
                     - if !context[:child]
