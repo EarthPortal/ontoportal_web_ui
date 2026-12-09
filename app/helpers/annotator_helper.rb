@@ -1,0 +1,152 @@
+module AnnotatorHelper
+  def get_api_params
+    api_params = {
+      text: remove_special_chars(params[:text]),
+      ontologies: params[:ontologies],
+      whole_word_only: params[:whole_word_only],
+      longest_only: params[:longest_only],
+      expand_mappings: params[:expand_mappings],
+      exclude_numbers: params[:exclude_numbers],
+      exclude_synonyms: params[:exclude_synonyms],
+      semantic_types: params[:semantic_types],
+      semantic_groups: params[:semantic_groups],
+      class_hierarchy_max_level: params[:class_hierarchy_max_level],
+      score_threshold: params[:score_threshold],
+      confidence_threshold: params[:confidence_threshold],
+      fast_context: params[:fast_context],
+      lemmatize: params[:lemmatize],
+      include: 'prefLabel'
+    }
+    api_params[:score] = params[:score] unless params[:score].eql?('none')
+    api_params
+  end
+
+  def find_annotations(api_params, canonical)
+    LinkedData::Client::Models::Class.federated_routed_get(canonical_filtered_params(api_params, canonical)) do |url|
+      "#{url}/annotator"
+    end
+  end
+
+  def annotator_results_table_header
+    results_table_header = [
+      t('annotator.class'), t('annotator.ontology'), t('annotator.context')
+    ]
+    if params[:fast_context]
+      results_table_header += [t('annotator.negation'), t('annotator.experiencer'), t('annotator.temporality'), t('annotator.certainty')]
+    end
+
+    results_table_header.push(t('annotator.score')) unless params[:score].nil? || params[:score].eql?('none')
+
+    results_table_header
+  end
+
+  def humanize_matched_text(text)
+    return text if text.blank?
+
+    text == text.upcase ? text.split.map(&:capitalize).join(' ') : text
+  end
+
+  def direct_annotation(annotation)
+    ontology = annotation.annotatedClass.links['ontology'] rescue nil
+
+    row = {
+      class: annotation_class_info(annotation.annotatedClass),
+      ontology: annotation_ontology_info(ontology),
+      context: [],
+      type: 'direct'
+    }
+    if row[:class] && row[:class][:text].blank?
+      row[:class][:text] = humanize_matched_text(annotation.annotations&.first&.text)
+    end
+    unless params[:score].eql?('none')
+      row[:score] = annotation.score.nil? ? '' : format('%.2f', annotation.score)
+    end
+    row
+  end
+
+  def parent_annotation(parent, annotation)
+    row = {
+      class: annotation_class_info(parent.annotatedClass),
+      ontology: annotation_ontology_info(parent.annotatedClass.links['ontology']),
+      context: [{ child: annotation_class_info(annotation.annotatedClass), level: parent.distance }],
+      type: 'parent'
+    }
+    unless params[:score].eql?('none')
+      row[:score] = parent.score.nil? ? '' : format('%.2f', parent.score)
+    end
+
+    row
+  end
+
+  def add_context_annotations(annotation, row)
+    annotation.annotations.each do |a|
+      row[:context].push(a)
+      add_fast_context(row, a)
+    end
+  end
+
+  def add_fast_context(row, annotation)
+    return unless params[:fast_context]
+    row[:negation] = annotation.negationContext
+    row[:experiencer] = annotation.experiencerContext
+    row[:temporality] = annotation.temporalityContext
+    row[:certainty] = annotation.certaintyContext
+  end
+
+  def annotator_json_button
+    regular_button('annotator_json', 'JSON', variant: 'secondary', href: @json_link, size: 'slim', target: '_blank', state: 'regular') do |btn|
+      btn.icon_left do
+        inline_svg_tag 'json.svg'
+      end
+    end
+  end
+
+  def annotator_rdf_button
+    regular_button('annotator_rdf', 'RDF', variant: 'secondary', href: @rdf_link, size: 'slim', target: '_blank', state: 'regular') do |btn|
+      btn.icon_left do
+        inline_svg_tag 'summary/sparql.svg'
+      end
+    end
+  end
+
+  def annotator_cite_us_button
+    regular_button('annotator_cite_us', 'Cite us', variant: 'secondary', href: $CITE_ANNOTATOR, size: 'slim', target: '_blank', state: 'regular') do |btn|
+      btn.icon_left do
+        inline_svg_tag 'icons/cite.svg'
+      end
+    end
+  end
+
+  def annotator_doc_button
+    regular_button('annotator_doc', 'Documentation', variant: 'secondary', href: $ANNOTATOR_API_DOC, size: 'slim', target: '_blank', state: 'regular') do |btn|
+      btn.icon_left do
+        inline_svg_tag 'summary/documentation.svg'
+      end
+    end
+  end
+
+  def annotator_class_label_fetcher(cls, ontology)
+    config = ontology_portal_config(ontology[:id])&.last || internal_portal_config(ontology[:id]) || {}
+    return cls[:id] unless config
+
+    link_to cls[:link] do
+      content_tag(:div, class: "class federated-icon-#{config[:name]&.downcase}") do
+        federation_link(id: cls[:id], title: cls[:text], color: config[:color], name: config[:name], icon: false)
+      end
+    end
+  end
+
+  def annotator_ontology_link(result)
+    ontology = result[:ontology]
+    sources = Array(result[:ontologies]).map { |o| o[:id] }
+    sources.reject! { |id| id.include?(portal_name.downcase) } if sources.size.eql?(1)
+    config = ontology_portal_config(ontology[:id])&.last || internal_portal_config(ontology[:id]) || {}
+    tooltip = federated_from_tooltip(sources.presence || [ontology[:id]])
+    content_tag :div, class: 'd-flex align-items-center', style: 'gap: 0.75rem;' do
+      name = content_tag(:div, style: 'width: 230px; flex-shrink: 0;') do
+        link_to federation_link(id: ontology[:id], title: ontology[:name], color: config[:color], name: config[:name], tooltip: tooltip), ontoportal_ui_link(ontology[:id])
+      end
+      name + federation_buttons(sources, vertical: true)
+    end
+  end
+end

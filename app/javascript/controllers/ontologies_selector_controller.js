@@ -1,18 +1,43 @@
 import {Controller} from "@hotwired/stimulus"
 
 export default class extends Controller {
-    static targets = ['submit', 'ontology', 'table', 'exit']
+    static targets = ['ontology', 'table', 'exit', 'form', 'frame']
     static values = {
         id: String,
         selectAll: String,
         unselectAll: String
       }
-    input(){
-        this.submitTarget.click()
+    syncPortals(event){
+        const link = event.currentTarget
+        const form = this.element.closest('form')
+        if (!form || !link) return
+        const portals = Array.from(form.querySelectorAll('input[name="portals[]"]:checked')).map(input => input.value)
+        const url = new URL(link.href, window.location.origin)
+        url.searchParams.set('portals', portals.join(','))
+        link.href = url.toString()
+    }
+    input(event){
+        this.change(event)
     }
     change(event){
-        this.submitTarget.click()
+        if (event.target && event.target.name === 'portals[]') {
+            this.#reloadModal()
+            return
+        }
+        const formData = new FormData(this.formTarget);
+        const url = this.frameTarget.getAttribute('src').split('?')[0];
+        this.frameTarget.src = url + '?' + new URLSearchParams(formData).toString();
         this.#updateTableNumbers(event)
+    }
+
+    #reloadModal(){
+        const modalFrame = document.getElementById('application_modal_content')
+        if (!modalFrame) return
+        const portals = Array.from(this.formTarget.querySelectorAll('input[name="portals[]"]:checked')).map(input => input.value)
+        const url = new URL('/ontologies_selector', window.location.origin)
+        url.searchParams.set('id', this.idValue)
+        url.searchParams.set('portals', portals.join(','))
+        modalFrame.src = url.toString()
     }
     selectall(event) {
         const selectText = `\n${this.selectAllValue}\n`;
@@ -30,10 +55,33 @@ export default class extends Controller {
         const values = this.#selectedOntologies(this.ontologyTargets);
         for (const value of values) {
             tsControl.value = value;
-            tsControl.dispatchEvent(new Event('input', { bubbles: true }));
-            select.parentNode.querySelector(`div[data-value="${value}"]`).click();
+            tsControl.dispatchEvent(new Event('input', {bubbles: true}));
+            let selectorVal = select.parentNode.querySelector(`div[data-value="${value}"]`)
+            if (selectorVal) {
+                selectorVal.click();
+            } else {
+                select.tomselect.addOption({value: value.name, text: value.name});
+                select.tomselect.addItem(value.name)
+                selectorVal = select.parentNode.querySelector(`div[data-value="${value.name}"]`)
+                selectorVal.click();
+            }
         }
+        this.#syncPortalsToPage();
         this.exitTarget.click();
+    }
+
+    #syncPortalsToPage() {
+        const modalPortals = new Set(
+            Array.from(this.formTarget.querySelectorAll('input[name="portals[]"]:checked')).map(input => input.value)
+        );
+        document.querySelectorAll('input[name="portals[]"]').forEach(input => {
+            if (this.element.contains(input)) return;
+            const shouldCheck = modalPortals.has(input.value);
+            if (input.checked !== shouldCheck) {
+                input.checked = shouldCheck;
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
     }
     clear() {
         const selectedItems = document.getElementById(`select_${this.idValue}`).parentNode.querySelectorAll('a');
@@ -45,7 +93,10 @@ export default class extends Controller {
     #selectedOntologies(ontologies) {
         return ontologies
             .filter(ontology => ontology.querySelector('input').checked)
-            .map(ontology => ontology.querySelector('input').name);
+            .map(ontology => {
+                const input = ontology.querySelector('input');
+                return {name: input.name, value: input.value};
+            });
     }
     
     #updateTableNumbers() {

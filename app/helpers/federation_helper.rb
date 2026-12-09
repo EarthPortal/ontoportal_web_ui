@@ -154,6 +154,17 @@ module FederationHelper
     "#{output} in #{sprintf("%.2f", time)}s"
   end
 
+  def request_portals_labels
+    request_portals.map do |x|
+      config = federated_portal_config(x)
+      if config
+        config[:name]
+      elsif portal_name.downcase.eql?(x.downcase)
+        portal_name
+      end
+    end.compact.uniq.join(", ")
+  end
+
   def federated_request?
     params[:portals]
   end
@@ -164,7 +175,7 @@ module FederationHelper
 
 
   def federation_error?(response)
-    !response[:errors].blank?
+    !response[:errors].blank? || !response[:error].blank?
   end
 
   def federation_error(response)
@@ -207,7 +218,7 @@ module FederationHelper
       if internal_ontology
         internal_ontology
       else
-        external_canonical_ontology_portal(ontologies)
+        external_canonical_ontology_portal(ontologies) || ontologies.first
       end
     end
   end
@@ -276,6 +287,39 @@ module FederationHelper
     end
   end
 
+  def federation_link(title:, name: nil, color: nil, id: nil, tooltip: nil, icon: true)
+    content_tag(:span, class: '', style: color ? "color: #{color} !important" : '',
+                'data-controller': 'federation-portals-colors',
+                'data-federation-portals-colors-color-value': color,
+                'data-federation-portals-colors-portal-name-value': name.to_s.downcase) do
+      content_tag(:div, class: '') do
+        out = title.to_s
+        unless !icon || (id && internal_ontology?(id))
+          out += if tooltip == false
+            inline_svg_tag 'icons/external-link.svg', class: "ml-1 federated-icon-#{name.to_s.downcase} #{color ? '' : 'd-none'}"
+          else
+            tooltip ||= federated_from_tooltip([id])
+            content_tag(:span, class: "ml-1 federated-icon-#{name.to_s.downcase} d-inline-flex align-items-center") do
+              render(Display::InfoTooltipComponent.new(text: tooltip, icon: 'external-link.svg'))
+            end
+          end
+        end
+        out.html_safe
+      end
+    end
+  end
+
+  def federated_from_tooltip(source_ids)
+    links = Array(source_ids).compact.uniq.map do |sid|
+      config = ontology_portal_config(sid)&.last || internal_portal_config(sid) || {}
+      ui = ontoportal_ui_link(sid) || sid
+      link_to(ui, ui,
+              style: "font-weight: 600;#{" color: #{config[:color]} !important" if config[:color]}",
+              target: '_blank')
+    end.join(', ')
+    "Federated ontology from #{links}".html_safe
+  end
+
   def federated_search_counts(search_results)
     ids = search_results.flat_map do |result|
       ontology_id = result.dig(:root, :ontology_id) || rest_url
@@ -290,6 +334,74 @@ module FederationHelper
       [ontology[:id]] + (ontology[:sources] || [])
     end.uniq
     counts_ontology_ids_by_portal_name(ids)
+  end
+
+  def federation_buttons(ontology_sources, vertical: false)
+    out = Array(ontology_sources).map do |id|
+      config = ontology_portal_config(id)&.last || internal_portal_config(id) || {}
+      next if config.blank?
+      content_tag(:span, style: 'padding: 3px 0; margin-right: 0.25rem;') do
+        portal_button(name: config[:name], color: config[:color], light_color: config[:"light-color"], link: ontoportal_ui_link(id), tooltip: "Source #{config[:name]}")
+      end
+    end.join.html_safe
+    classes = vertical ? 'd-flex flex-column align-items-start' : 'd-flex align-items-center'
+    content_tag(:div, out, class: classes, style: vertical ? 'gap: 0.25rem;' : nil)
+  end
+
+  def canonical_portal_index(ontologies, submissions)
+    local = portal_name.to_s.downcase
+    by_acronym = Hash.new { |h, k| h[k] = [] }
+    Array(ontologies).each do |o|
+      acronym = o.acronym.to_s
+      next if acronym.empty?
+
+      config = ontology_portal_config(o.id)&.last || internal_portal_config(o.id) || {}
+      portal = config[:name].to_s.downcase
+      next if portal.empty?
+
+      by_acronym[acronym] << {
+        portal: portal, id: o.id.to_s, acronym: acronym, name: o.name.to_s,
+        pullLocation: submission_pull_location(submissions, o.id)
+      }
+    end
+
+    canonical = {}
+    found_in = {}
+    by_acronym.each do |key, entries|
+      portals = entries.map { |e| e[:portal] }.uniq
+      canon = portals.include?(local) ? local : (most_referred_portal(entries) || portals.first)
+      canonical[key] = canon
+      found_in[key] = entries.reject { |e| e[:portal].eql?(canon) }
+                             .map { |e| { id: e[:id], acronym: e[:acronym], name: e[:name] } }
+    end
+    [canonical, found_in]
+  end
+
+  def submission_pull_location(submissions, ontology_id)
+    acronym = ontology_id.to_s.split('/').last
+    Array(submissions).find { |s| s.id.present? && s.id.split('/')[-3].eql?(acronym) }&.pullLocation
+  end
+
+  def canonical_filtered_params(api_params, canonical)
+    local = portal_name.to_s.downcase
+    selected = api_params[:ontologies].presence&.split(',')&.map { |x| x.split('/').last }
+    requested = selected || canonical.keys
+
+    filtered_params = {}
+    request_portals.each do |portal|
+      pname = portal.to_s.downcase
+      key = pname.eql?(local) ? '' : pname
+      acronyms = requested.select { |acronym| canonical[acronym].to_s.eql?(pname) }
+
+      filtered_params[key] = api_params.dup
+      filtered_params[key][:ontologies] =
+        (key.empty? && selected.nil?) ? '' : acronyms.uniq.join(',')
+    end
+
+    filtered_params.reject! do |k, v|
+      (!k.empty? || !selected.nil?) && v[:ontologies].blank?
+    end
+    filtered_params
   end
 
   private
