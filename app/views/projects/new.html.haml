@@ -1,24 +1,13 @@
 - @title = t("projects.new.title")
-- current_step = params[:step].present? ? params[:step].to_i : 1
 
-%div{:style => "margin:50px;"}
-  .project-creation-container
+.project-new-page
+  .project-creation-container{data: { controller: 'project-creation', action: 'project-search:selected->project-creation#selectProject progress-pages:page-shown->project-creation#populateProjectForm' }}
     - if @errors
-      .mb-4{:style => "width:650px; margin:auto"}
-        - if @errors[:error]
-          .alert.alert-danger
-            %strong= t("projects.form.errors_on_form")
-            %ul
-              - if @errors[:error].is_a?(OpenStruct)
-                %li= @errors[:error].acronym&.existence
-              - else
-                - @errors.each do |key, message|
-                  %li= message
-        - else
-          = error_message_alert
+      .mb-4.project-new-errors
+        = render 'projects/errors'
     
-    %div{:style => "display: flex; justify-content: center;"}
-      .upload-ontology-card{:style => "width:650px;"}
+    .d-flex.justify-content-center
+      .upload-ontology-card.project-new-card
         .upload-ontology-center
           .d-flex.justify-content-between
             %a{:href => "javascript:history.go(-1)"}
@@ -28,16 +17,12 @@
               %hr#register-title-line/
             %div
           .upload-ontology-progress
-            = render Layout::ProgressPagesComponent.new(pages_title: [t("projects.funding_search.title"), t("projects.details")]) do |c|
+            = render Layout::ProgressPagesComponent.new(pages_title: [t("projects.funding_search.title"), t("projects.details")], confirm_modal: "#projectSummaryModal") do |c|
               - c.page do
                 .project-step-content= render partial: 'projects/steps/funding_search'
               - c.page do
                 .project-step-content= render partial: 'projects/steps/project_form'
-  
-  = hidden_field_tag :project_type, session[:project_type] || ""
-  = hidden_field_tag :funding_source, session[:funding_source] || ""
-  = hidden_field_tag :project_data, session[:project_data].to_json || "{}"
 
-#submissionModal.modal.fade{'data-controller': 'project-summary', 'data-project-summary-target-modal-value': '#submissionModal'}
+#projectSummaryModal.modal.fade.project-summary-modal
   .modal-dialog
     = render partial: 'projects/project_summary_modal'

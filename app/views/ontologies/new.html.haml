@@ -16,7 +16,7 @@
                 %hr#register-title-line/
               %div
             .upload-ontology-progress
-              = render Layout::ProgressPagesComponent.new(pages_title: [t("ontologies.details"), t("ontologies.general_information"), t("ontologies.dates_and_contacts")]) do |c|
+              = render Layout::ProgressPagesComponent.new(pages_title: [t("ontologies.details"), t("ontologies.general_information"), t("ontologies.dates_and_contacts")], confirm_modal: "#submissionModal") do |c|
                 - c.page do
                   = render partial: 'ontologies/form'
                 - c.page do

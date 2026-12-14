@@ -3,6 +3,7 @@ import { UseModal } from "../../../javascript/mixins/useModal"
 
 export default class extends Controller {
   static targets = ['pageItem', 'pageContent', 'backBtn', 'nextBtn', 'finishBtn']
+  static values = { confirmModal: String }
 
   connect() {
     this.pagesItems = this.pageItemTargets
@@ -18,9 +19,6 @@ export default class extends Controller {
 
   navigateNext() {
     this.navigateForm('next')
-    if (this.currentForm === 2) {
-      setTimeout(() => this.triggerFormPopulation(), 100)
-    }
   }
 
   navigateForm(direction) {
@@ -44,14 +42,7 @@ export default class extends Controller {
         this.updateButtons(targetForm)
       }
     }
-  }
-
-  triggerFormPopulation() {
-    const projectCreationElement = document.querySelector('[data-controller="project-creation"]')
-    if (projectCreationElement) {
-      const populateEvent = new CustomEvent('populate-project-form')
-      projectCreationElement.dispatchEvent(populateEvent)
-    }
+    this.element.dispatchEvent(new CustomEvent('progress-pages:page-shown', { bubbles: true, detail: { page: targetForm } }))
   }
 
   updateProgressBar(targetForm) {
@@ -88,9 +79,7 @@ export default class extends Controller {
 
   showModal(event) {
     event.preventDefault()
-    const modalElement = document.querySelector('#submissionModal')
-    if (modalElement) {
-      this.modal.showModal(modalElement)
-    }
+    const modalElement = this.confirmModalValue && document.querySelector(this.confirmModalValue)
+    if (modalElement) this.modal.showModal(modalElement)
   }
 }

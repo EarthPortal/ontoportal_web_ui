@@ -40,6 +40,11 @@ module ApplicationHelper
     Flipper.enabled?('Agents', user)
   end
 
+  def projects_enabled?
+    user = current_user rescue nil
+    Flipper.enabled?('Projects', user)
+  end
+
   def sparql_enabled?
     user = current_user rescue nil
     Flipper.enabled?('SPARQL', user) && $SPARQL_ENDPOINT_URL
@@ -361,8 +366,9 @@ module ApplicationHelper
              ["/mappings", t('layout.header.mappings')],
              ["/recommender", t("layout.header.recommender")],
              ["/annotator", t("layout.header.annotator")],
-             ["/landscape", t("layout.header.landscape")],
-             ["/projects", t("layout.header.projects")]]
+             ["/landscape", t("layout.header.landscape")]]
+    items << ["/projects", t("layout.header.projects")] if projects_enabled?
+    items
   end
 
   def beta_badge(text = t('application.beta_badge_text'), tooltip: t('application.beta_badge_tooltip'))

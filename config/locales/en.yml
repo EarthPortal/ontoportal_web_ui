@@ -1154,6 +1154,7 @@ en:
     processing_message: |
       We will now put your ontology in the queue to be processed. Please keep in mind that it may take up to several
       hours before %{site} users will be able to explore and search your ontology.
+    add_new_project: "Add a project"
     projects_using_ontology: Projects using %{acronym}
     redirection_note: |-
       This redirection works only for uri with the form of: url/path/resource_id
@@ -1414,13 +1415,19 @@ en:
   projects:
     page_description: Browse, filter, and discover projects that use or contribute to ontologies in %{portal}.
     not_funded: Non funded
-    not_funded_tooltip: This project is not funded
     grant_id: Grant ID
     project_not_found: 'Project not found: %{id}'
     project_successfully_created: Project successfully created
     error_unique_acronym: Project with acronym %{acronym} already exists.  Please enter a unique acronym.
     project_successfully_updated: Project successfully updated
     error_delete_project: 'Project delete failed: %{errors}'
+    error_update_project: 'Project update failed: %{message}'
+    not_available: "Projects are not available on this portal"
+    no_dates: No dates
+    no_description: No description
+    no_details: No details
+    no_ontologies_associated: No ontologies associated with this project
+    no_people_organizations: No people or organizations
     project_successfully_deleted: Project successfully deleted
     contacts: Contacts
     create_new_project: Create new project
@@ -1512,12 +1519,16 @@ en:
       selection_required: At least one %{field} must be selected
       error-submission-message: Please fill all required fields before submitting
       date_range_error: End date must be after start date
-      homepage_uri_error: Homepage must be a valid URL (e.g. https://example.com)
-      acronym_validation:
-        start_letter: The acronym must start with a letter
-        capital_letters: The acronym must be all capital letters
-        special_chars: The acronym must only contain letters, numbers, hyphens, and underscores
-        length: The acronym must be sixteen characters or less
+
+    api_errors:
+      existence: '%{field} is required'
+      start_with_letter: The acronym must start with a letter
+      capital_letters: The acronym must be all capital letters
+      special_characters: The acronym must only contain letters, numbers, hyphens and underscores
+      length: The acronym must be sixteen characters or less
+      http_url: '%{field} must be an http or https URL'
+      uri: '%{field} must be a valid URL'
+      invalid_date_range: The end date must be after the start date
 
     search:
       missing_parameters: Missing required parameters
@@ -1525,10 +1536,9 @@ en:
         one: Found 1 project
         other: Found %{count} projects
       no_projects_found: No projects found
-      invalid_response_format: Invalid response format from API
       no_projects_found_criteria: No projects found matching search criteria
-      connection_failed: Connection to API failed
       error_occurred: An error occurred
+      invalid_request: "Invalid search: %{reason}"
 
     edit:
       title: Edit project %{name}
@@ -1539,7 +1549,6 @@ en:
     new:
       title: Add your project
       new_project: New project
-      create_project: Create troject
 
     project_type_selection:
       title: Project type
@@ -1556,6 +1565,9 @@ en:
       search_button: Search
 
     project_search:
+      invalid_id: "Please enter a valid project ID"
+      short_term: "Please enter a search term with at least 3 characters"
+      request_failed: "The search request failed"
       anr_title: ANR project Search
       cordis_title: CORDIS project Search
       search_by_id: Search by ID
@@ -1709,7 +1721,7 @@ en:
     deprecated_help: An ontology with status retired shall necessarily be also deprecated, but not the opposite.
     edit_metadata_instruction: Edit the metadata of your ontology here. Some of these
       values are used by %{portal_name} functionalities, including for FAIRness assessment.
-      %{link)
+      %{link}
     edit_metadata_instruction_link: See guidelines and recommendations for metadata
       here.
     edit_ontology_title: Edit ontology
@@ -1799,6 +1811,9 @@ en:
       modificationDate: Modification date is required
     modified: Modified
     no_submissions_for_ontology: 'No submissions for ontology: %{ontology}'
+    project_updates:
+      add_failed: 'The ontology could not be added to the project %{project}: %{reason}'
+      remove_failed: 'The ontology could not be removed from the project %{project}: %{reason}'
     save_button: Save
     submission: Submission
     submission_updated_successfully: Submission updated successfully
