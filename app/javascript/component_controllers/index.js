@@ -29,7 +29,6 @@ import FederationController from "../../components/federated_portal_button_compo
 import SubmissionModalController from '../controllers/submission_controller'
 import ShowModalController from '../controllers/show_modal_controller'
 import project_search_controller from '../controllers/project/project_search_controller'
-import funding_source_selection_controller from '../controllers/project/funding_source_selection_controller'
 import project_creation_controller from '../controllers/project/project_creation_controller'
 import project_summary_controller from "../controllers/project/project_summary_controller"
 import Synonyms_component_controller from '../../components/synonyms_component/synonyms_component_controller'
@@ -56,7 +55,6 @@ application.register('range-slider', range_slider_component_controller)
 application.register("federation-portals-colors", FederationController)
 
 application.register('project-search', project_search_controller)
-application.register("funding-source-selection", funding_source_selection_controller)
 application.register("project-creation", project_creation_controller)
 application.register("project-summary", project_summary_controller)
 application.register('synonyms', Synonyms_component_controller)

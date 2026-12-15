@@ -36,10 +36,6 @@ Rails.application.routes.draw do
   end
   get '/ajax/projects' => 'projects#ajax_projects'
 
-
-
-  resources :users, path: :accounts, constraints: { id: /[\d\w\.\-\%\+ ]+/ }
-
   get '/users/subscribe/:username', to: 'users#subscribe'
   get '/users/un-subscribe/:email', to: 'users#un_subscribe'
 
