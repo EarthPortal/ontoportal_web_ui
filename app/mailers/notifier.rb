@@ -18,7 +18,8 @@ class Notifier < ApplicationMailer
     @location = location
     @tags = tags
 
-    mail(:to => "#{$SUPPORT_EMAIL}, #{email}",
+    mail(:to => "#{$SUPPORT_EMAIL}",
+         :reply_to => email,
          :from => "#{$SUPPORT_EMAIL}",
          :subject => "[#{$SITE}] Feedback from #{name}")
   end
