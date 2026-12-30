@@ -155,7 +155,7 @@ class HomeController < ApplicationController
       return
     end
 
-    Notifier.feedback(params[:name], params[:email], params[:comment], params[:location], @tags).deliver_later
+    Notifier.feedback(params[:name], params[:email], params[:comment], params[:location], @tags).deliver_later if params[:website].blank?
 
     if params[:pop].eql?('true')
       render 'home/feedback/feedback_complete', layout: 'popup'

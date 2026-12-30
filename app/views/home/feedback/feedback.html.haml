@@ -40,6 +40,7 @@
       - else
         = hidden_field_tag "name", session[:user].username
         = hidden_field_tag "email", session[:user].email
+      %input{name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true', style: 'position: absolute; left: -10000px;'}
       %p.feedback-input-title
         = t("home.feedback.proposition_url_page")
         %font.register-optional= t("home.feedback.optional")
